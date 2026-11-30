@@ -82,18 +82,6 @@ let
       };
     }
     {
-      id = "github_copilot/gpt-6.2-astra";
-      name = "GPT-6.2 Astra";
-      contextWindow = 1050000;
-      maxTokens = 128000;
-      cost = {
-        input = 8.0;
-        output = 40.0;
-        cacheRead = 0.4;
-        cacheWrite = 10.0;
-      };
-    }
-    {
       id = "github_copilot/gpt-6.2-sol";
       name = "GPT-6.2 Sol";
       contextWindow = 1050000;
