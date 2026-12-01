@@ -60,7 +60,7 @@
 }:
 let
   pname = "orca-ide";
-  version = "1.4.283";
+  version = "1.4.285";
 
   # The app shells out to python for notebook kernels and to the X11/Wayland
   # clipboard + input tools for its computer-use path (declared as Depends in
@@ -107,7 +107,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/stablyai/orca/releases/download/v${version}/orca-ide_${version}_amd64.deb";
-    hash = "sha256-njBZUISprG/KAY/jZ5dmVnx2v40LG73kDtGw8CuY7Ks=";
+    hash = "sha256-J1UuOihSx2Y7exdHE+NqimDSnSJeWyslO0w6rTlNzEs=";
   };
 
   sourceRoot = ".";

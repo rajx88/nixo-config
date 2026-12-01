@@ -49,11 +49,11 @@
 
 let
   pname = "cursor";
-  version = "3.32.10";
+  version = "3.32.24";
 
   src = fetchurl {
-    url = "https://downloads.cursor.com/production/0d3b96e46ce65af82ed74bc6f14883b33e1a0597/linux/x64/deb/amd64/deb/cursor_3.32.10_amd64.deb";
-    hash = "sha256-YdYh/8vbAH76Q9+AddL/cKd/t0r1hdvCu4+BWPbM7k4=";
+    url = "https://downloads.cursor.com/production/35373c21b6adbc9abeeaff77fdc78e2c008ba8a2/linux/x64/deb/amd64/deb/cursor_3.32.24_amd64.deb";
+    hash = "sha256-yhHA+tBV+HVpyLJHzZg8H38JU0EXRdnlFwmA4JJAnn4=";
   };
 
   deps = [

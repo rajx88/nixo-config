@@ -8,11 +8,11 @@
 }:
 stdenv.mkDerivation rec {
   pname = "codegraph";
-  version = "1.6.6";
+  version = "1.6.7";
 
   src = fetchurl {
     url = "https://github.com/colbymchenry/codegraph/releases/download/v${version}/codegraph-linux-x64.tar.gz";
-    hash = "sha256-F0HwDebGpaZmS2rhmx9YptRYIAjVLr0lNcstc4QQm7c=";
+    hash = "sha256-VZEL74BTmXxf/QIk6H1lQ6SY8K16wyBFj7M99mIhehY=";
   };
 
   nativeBuildInputs = [
