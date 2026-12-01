@@ -126,6 +126,9 @@ in
 
       # gradle related
       gw = "./gradlew";
+
+      # maven related
+      mvnw = "./mvnw";
     };
 
     zsh-abbr = {
