@@ -1,9 +1,10 @@
-{ pkgs, inputs, ... }: {
+{ pkgs, ... }: {
   home.packages = [
-    pkgs.bruno
-    # nixpkgs' bruno-cli inherits version/src/npmDepsHash from `bruno`, which our
-    # overlay shadows with the AppImage package. Take it from nixpkgs directly.
-    inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.bruno-cli
+    # AppImage build of the GUI (nixpkgs' `bruno` compiles the Electron app).
+    # `bruno-cli` still comes from nixpkgs, which is why the AppImage package is
+    # named `bruno-appimage` instead of shadowing `bruno`.
+    pkgs.bruno-appimage
+    pkgs.bruno-cli
   ];
 
   home.persistence."/persist".directories = [ ".config/bruno" ];

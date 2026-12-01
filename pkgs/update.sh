@@ -29,7 +29,6 @@ PKG_DIRS=(
   "radar"
   "t3code"
   "t3code-cli"
-  "brave-origin"
   "pokebonk"
   "moonfin"
 )
@@ -44,7 +43,6 @@ PKG_REPOS=(
   "skyhook-io/radar"
   "pingdotgg/t3code"
   "pingdotgg/t3code"
-  "brave/brave-browser"
   "CharcherGit/pokebonk-app"
   "Moonfin-Client/Moonfin-Core"
 )
@@ -59,7 +57,6 @@ PKG_URLS=(
   "https://github.com/skyhook-io/radar/releases/download/v{VERSION}/radar_v{VERSION}_linux_amd64.tar.gz"
   "https://github.com/pingdotgg/t3code/releases/download/v{VERSION}/T3-Code-{VERSION}-amd64.deb"
   "https://github.com/pingdotgg/t3code/releases/download/v{VERSION}/t3-{VERSION}-linux-x64.tar.gz"
-  "https://github.com/brave/brave-browser/releases/download/v{VERSION}/brave-origin_{VERSION}_amd64.deb"
   "https://github.com/CharcherGit/pokebonk-app/releases/download/v{VERSION}/PokeBonk-{VERSION}-linux-x86_64.AppImage"
   "https://github.com/Moonfin-Client/Moonfin-Core/releases/download/{VERSION}/Moonfin_Linux_v{VERSION}.AppImage"
 )

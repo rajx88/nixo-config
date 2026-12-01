@@ -1,3 +1,7 @@
+# Bruno GUI from the official AppImage, installed as `bruno-appimage` so it does
+# not shadow nixpkgs' `bruno`/`bruno-cli` (nixpkgs builds the Electron app from
+# source). The attribute name is deliberately distinct: `pkgs.bruno` must stay
+# nixpkgs' package.
 {
   lib,
   fetchurl,
