@@ -5,7 +5,7 @@
   autoPatchelfHook,
 }:
 let
-  version = "1.22.1";
+  version = "1.22.2";
 in
 stdenv.mkDerivation {
   pname = "radar";
@@ -13,7 +13,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/skyhook-io/radar/releases/download/v${version}/radar_v${version}_linux_amd64.tar.gz";
-    hash = "sha256-YUdHnxH6afE+aClKR/PdaRO2EXEgrulABR0QWR6hY60=";
+    hash = "sha256-qaCSV+FQCyByEkOaUiHTOkqsZsi8NqWTvuFQe3fsMgw=";
   };
 
   sourceRoot = ".";
