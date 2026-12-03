@@ -368,6 +368,51 @@ if in_filter "twg"; then
   fi
 fi
 
+# ── Antigravity CLI (non-GitHub: Google GCS `latest` + manifest.json) ─────────
+if in_filter "antigravity-cli"; then
+  pkg="antigravity-cli"
+  PKG_FILE="$PKGS_DIR/$pkg/default.nix"
+  BASE_URL="https://storage.googleapis.com/antigravity-public/antigravity-cli"
+
+  CURRENT=$(grep 'version = ' "$PKG_FILE" | head -1 | sed 's/.*"\(.*\)".*/\1/')
+
+  # `latest` is a plain-text version; the per-version manifest pins the asset
+  # URL (which embeds a build id) and its sha512.
+  LATEST=$(curl -sfL "$BASE_URL/latest") || LATEST=""
+
+  if [[ -z "$LATEST" ]]; then
+    log_err "$pkg" "failed to read $BASE_URL/latest"
+    (( FAILED++ )) || true
+  elif [[ "$CURRENT" == "$LATEST" ]]; then
+    log_ok "$pkg" "up-to-date ($CURRENT)"
+    (( SKIPPED++ )) || true
+  else
+    log_warn "$pkg" "$CURRENT → $LATEST"
+    if ! $CHECK_ONLY; then
+      MANIFEST=$(curl -sfL "$BASE_URL/$LATEST/manifest.json") || MANIFEST=""
+      URL=$(jq -r '.platforms["linux-x64"].url // empty' <<<"$MANIFEST" 2>/dev/null) || URL=""
+      SHA=$(jq -r '.platforms["linux-x64"].sha512 // empty' <<<"$MANIFEST" 2>/dev/null) || SHA=""
+
+      if [[ -z "$URL" || -z "$SHA" ]]; then
+        log_err "$pkg" "failed to read linux-x64 entry from the $LATEST manifest"
+        (( FAILED++ )) || true
+      else
+        SRI=$(nix hash convert --hash-algo sha512 --from base16 --to sri "$SHA") || {
+          log_err "$pkg" "failed to convert sha512 to SRI"
+          (( FAILED++ )) || true; SRI=""
+        }
+        if [[ -n "$SRI" ]]; then
+          sed -i "s/version = \"$CURRENT\"/version = \"$LATEST\"/" "$PKG_FILE"
+          sed -i "s|url = \"https://storage.googleapis.com/antigravity-public/antigravity-cli/[^\"]*\"|url = \"$URL\"|" "$PKG_FILE"
+          sed -i "s|hash = \"sha512-.*\"|hash = \"$SRI\"|" "$PKG_FILE"
+          log_ok "$pkg" "updated to $LATEST"
+          (( UPDATED++ )) || true
+        fi
+      fi
+    fi
+  fi
+fi
+
 # ── Orca (non-table: the repo also publishes mobile-* releases) ───────────────
 if in_filter "orca-ide"; then
   pkg="orca-ide"
@@ -412,7 +457,7 @@ fi
 echo ""
 echo -e "  ${GREEN}${UPDATED} updated${RESET}  ${CYAN}${SKIPPED} up-to-date${RESET}  ${RED}${FAILED} failed${RESET}"
 
-ALL_PKGS=("${PKG_DIRS[@]}" "opencode" "icm" "cursor" "twg" "orca-ide")
+ALL_PKGS=("${PKG_DIRS[@]}" "opencode" "icm" "cursor" "twg" "orca-ide" "antigravity-cli")
 if [[ $UPDATED -gt 0 ]]; then
   echo -e "\nVerify: ${CYAN}nix build $(printf '.#%s ' "${ALL_PKGS[@]}")${RESET}"
 fi

@@ -42,6 +42,7 @@
     ./features/dev/coding-agents.nix
     ./features/dev/pi-coding-agent.nix
     ./features/dev/copilot-cli.nix
+    ./features/dev/antigravity-cli.nix
     ./features/dev/opencode.nix
     ./features/dev/opencommit.nix
     ./features/dev/omp.nix
