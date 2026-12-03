@@ -83,6 +83,10 @@
   programs = {
     # adb.enable = true;
     dconf.enable = true;
+    solaar = {
+      enable = true;
+      userService.enable = true;
+    };
     # kdeconnect.enable = true;
   };
 
