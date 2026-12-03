@@ -4,6 +4,15 @@
   ...
 }:
 let
+  # T3's built-in Antigravity driver always calls ACP `authenticate`, which
+  # agy rejects when an admin gateway is enabled (it permits only "gateway").
+  # This shim acknowledges `authenticate` and proxies everything else to the
+  # real ACP server, so T3 keeps its native Antigravity feature set.
+  agyAcpShim = pkgs.writeShellScriptBin "agy-acp-shim" ''
+    AGY_REAL=${pkgs.antigravity-cli}/bin/agy \
+      exec ${pkgs.python3}/bin/python3 ${./agy-acp-shim.py} "$@"
+  '';
+
   # Materialise the gateway key at activation instead of baking it into the
   # Nix store. Prefer a dedicated `agy-key` (a NewAPI token scoped to the two
   # Gemini models); fall back to the shared harness key.
@@ -47,7 +56,10 @@ in
 {
   # The raw package: no PATH wrapper. The gateway comes from the admin file
   # plus the environment written below.
-  home.packages = [ pkgs.antigravity-cli ];
+  home.packages = [
+    pkgs.antigravity-cli
+    agyAcpShim
+  ];
 
   home.activation.antigravityGatewayEnv = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     $DRY_RUN_CMD ${gatewayEnv}
