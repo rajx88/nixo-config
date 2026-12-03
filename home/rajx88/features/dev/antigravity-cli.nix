@@ -1,45 +1,71 @@
 {
+  lib,
   pkgs,
   ...
 }:
 let
-  # `agy` with the NewAPI gateway preconfigured. The harness key is read at
-  # runtime from the persisted file, so no secret ever lands in the Nix store.
+  # Materialise the gateway key at activation instead of baking it into the
+  # Nix store. Prefer a dedicated `agy-key` (a NewAPI token scoped to the two
+  # Gemini models); fall back to the shared harness key.
   #
-  #   agy                  → NewAPI gateway (OpenAI wire protocol)
-  #   AGY_GATEWAY=0 agy    → plain Google sign-in session
-  #   agy models           → list the gateway catalog
-  #
-  # Tier vars route agy's internal flash/pro/flashLite requests through the
-  # same gateway; without them background/subagent calls would fall back to
-  # built-in Google model IDs that NewAPI doesn't serve. All three point at
-  # Gemini so nothing outside the allowlist is ever requested.
-  agyWrapped = pkgs.writeShellScriptBin "agy" ''
-    key_file="''${XDG_DATA_HOME:-$HOME/.local/share}/newapi/harness-key"
+  # Only the secret and the CLI-only model allowlist live here. The gateway
+  # URL and wire protocol are in /etc/antigravity/admin_settings.json, because
+  # the ACP server T3 spawns ignores AGY_LLM_GATEWAY_WIRE_PROTOCOL and only
+  # honours gateway.wireProtocol from the admin file.
+  gatewayEnv = pkgs.writeShellScript "antigravity-gateway-env" ''
+    set -eu
 
-    if [[ ''${AGY_GATEWAY:-1} != 0 && -z ''${AGY_LLM_GATEWAY_URL:-} && -s "$key_file" ]]; then
-      export AGY_LLM_GATEWAY_URL="https://newapi.rx88.ws"
-      export AGY_LLM_GATEWAY_WIRE_PROTOCOL="openai"
-      export AGY_LLM_GATEWAY_API_KEY="$(< "$key_file")"
-      # Allowlist: only Gemini models show up in /model and `agy models`.
-      export AGY_LLM_GATEWAY_MODELS="github_copilot/gemini-3.8-flash,github_copilot/gemini-4-neon"
-      export AGY_LLM_GATEWAY_TIER_FLASH="github_copilot/gemini-3.8-flash"
-      export AGY_LLM_GATEWAY_TIER_PRO="github_copilot/gemini-4-neon"
-      export AGY_LLM_GATEWAY_TIER_FLASH_LITE="github_copilot/gemini-3.8-flash"
-    fi
+    key=""
+    for candidate in \
+      "$HOME/.local/share/newapi/agy-key" \
+      "$HOME/.local/share/newapi/harness-key"
+    do
+      if [ -s "$candidate" ]; then
+        key="$candidate"
+        break
+      fi
+    done
+    [ -n "$key" ] || exit 0
 
-    exec ${pkgs.antigravity-cli}/bin/agy "$@"
+    umask 077
+    mkdir -p "$HOME/.config/antigravity"
+    tmp="$HOME/.config/antigravity/.gateway.env.tmp"
+    {
+      printf 'AGY_LLM_GATEWAY_API_KEY=%s\n' "$(cat "$key")"
+      # The CLI honours this allowlist; ACP model discovery ignores it, so
+      # T3 shows every model the token can reach. Scope `agy-key` in NewAPI
+      # to the Gemini models to make T3 show only those.
+      printf 'AGY_LLM_GATEWAY_MODELS=%s\n' "github_copilot/gemini-3.8-flash,github_copilot/gemini-4-neon"
+      printf 'AGY_LLM_GATEWAY_TIER_FLASH=%s\n' "github_copilot/gemini-3.8-flash"
+      printf 'AGY_LLM_GATEWAY_TIER_PRO=%s\n' "github_copilot/gemini-4-neon"
+      printf 'AGY_LLM_GATEWAY_TIER_FLASH_LITE=%s\n' "github_copilot/gemini-3.8-flash"
+    } > "$tmp"
+    mv "$tmp" "$HOME/.config/antigravity/gateway.env"
+    chmod 600 "$HOME/.config/antigravity/gateway.env"
   '';
 in
 {
-  # Only the wrapper goes on PATH: shipping pkgs.antigravity-cli too would
-  # collide on bin/agy. It still builds as a wrapper dependency.
-  home.packages = [ agyWrapped ];
+  # The raw package: no PATH wrapper. The gateway comes from the admin file
+  # plus the environment written below.
+  home.packages = [ pkgs.antigravity-cli ];
+
+  home.activation.antigravityGatewayEnv = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    $DRY_RUN_CMD ${gatewayEnv}
+  '';
+
+  # Terminal `agy` gets the key from the same file the t3code unit loads.
+  programs.zsh.initContent = lib.mkAfter ''
+    if [[ -f "$HOME/.config/antigravity/gateway.env" ]]; then
+      set -a
+      source "$HOME/.config/antigravity/gateway.env"
+      set +a
+    fi
+  '';
 
   # State survives impermanence:
   #   .gemini/antigravity-cli  settings.json, conversations/, agents, logs
   #   .gemini/config           global MCP servers, skills, rules, hooks
-  #   .config/antigravity      plugin-secrets.json fallback when no keyring
+  #   .config/antigravity      gateway.env (mode 600) + plugin secrets
   #   .antigravity             gateway/user settings.json (lowest precedence)
   home.persistence."/persist".directories = [
     ".gemini/antigravity-cli"

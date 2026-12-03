@@ -30,6 +30,7 @@
     ../_common/optional/net-debug.nix
     ../_common/optional/tailscale.nix
     ../_common/optional/tailscale-exit.nix
+    ../_common/optional/antigravity-gateway.nix
   ];
 
   nixpkgs.config.nvidia.acceptLicense = true;

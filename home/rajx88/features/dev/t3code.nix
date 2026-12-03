@@ -66,6 +66,11 @@ in
         }:${config.home.profileDirectory}/bin:${home}/.local/bin:/run/current-system/sw/bin"
       ];
 
+      # Antigravity CLI gateway key, generated at activation from the
+      # persisted harness key (see features/dev/antigravity-cli.nix). The
+      # leading `-` keeps the unit startable on hosts without the file.
+      EnvironmentFile = [ "-%h/.config/antigravity/gateway.env" ];
+
       # Log to the journal. systemd opens append: targets *before* it runs
       # ExecStartPre, so logging into a not-yet-created directory fails the
       # whole start (209/STDOUT). `journalctl --user -u t3code` has it all.
