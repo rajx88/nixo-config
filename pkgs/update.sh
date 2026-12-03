@@ -24,7 +24,6 @@ PKG_DIRS=(
   "handy"
   "omp"
   "codegraph"
-  "herdr"
   "radar-desktop"
   "radar"
   "t3code"
@@ -38,7 +37,6 @@ PKG_REPOS=(
   "cjpais/Handy"
   "can1357/oh-my-pi"
   "colbymchenry/codegraph"
-  "herdrdev/herdr"
   "skyhook-io/radar"
   "skyhook-io/radar"
   "pingdotgg/t3code"
@@ -52,7 +50,6 @@ PKG_URLS=(
   "https://github.com/cjpais/Handy/releases/download/v{VERSION}/Handy_{VERSION}_amd64.deb"
   "https://github.com/can1357/oh-my-pi/releases/download/v{VERSION}/omp-linux-x64"
   "https://github.com/colbymchenry/codegraph/releases/download/v{VERSION}/codegraph-linux-x64.tar.gz"
-  "https://github.com/herdrdev/herdr/releases/download/v{VERSION}/herdr-linux-x86_64"
   "https://github.com/skyhook-io/radar/releases/download/v{VERSION}/radar-desktop_v{VERSION}_linux_amd64.tar.gz"
   "https://github.com/skyhook-io/radar/releases/download/v{VERSION}/radar_v{VERSION}_linux_amd64.tar.gz"
   "https://github.com/pingdotgg/t3code/releases/download/v{VERSION}/T3-Code-{VERSION}-amd64.deb"
@@ -248,43 +245,6 @@ if in_filter "opencode"; then
   fi
 fi
 
-# ── ICM (non-table: tag is icm-v*, asset is a prebuilt glibc tarball) ────────
-if in_filter "icm"; then
-  pkg="icm"
-  repo="rtk-ai/icm"
-  PKG_FILE="$PKGS_DIR/$pkg/default.nix"
-
-  CURRENT=$(grep 'version = ' "$PKG_FILE" | head -1 | sed 's/.*"\(.*\)".*/\1/')
-  # releases/latest skips the repo's icm-dev-v*-rc* prereleases.
-  LATEST=$(github_latest_strip "$repo" "icm-") || { log_err "$pkg" "failed to fetch latest"; (( FAILED++ )) || true; LATEST=""; }
-
-  if [[ -z "$LATEST" ]]; then
-    : # error already counted
-  elif [[ "$CURRENT" == "$LATEST" ]]; then
-    log_ok "$pkg" "up-to-date ($CURRENT)"
-    (( SKIPPED++ )) || true
-  else
-    log_warn "$pkg" "$CURRENT → $LATEST"
-    if ! $CHECK_ONLY; then
-      # fetchurl hashes the downloaded archive, so this must be the file hash
-      # (nix_sri) — nix_sri_unpack yields a different value and would fail to build.
-      # The glibc asset, not -musl: the embeddings feature dlopens onnxruntime,
-      # which a static musl binary cannot do.
-      URL="https://github.com/${repo}/releases/download/icm-v${LATEST}/icm-x86_64-unknown-linux-gnu.tar.gz"
-      log_info "$pkg" "fetching hash..."
-      SRI=$(nix_sri "$URL") || {
-        log_err "$pkg" "failed to hash $URL"
-        (( FAILED++ )) || true; SRI=""
-      }
-      if [[ -n "$SRI" ]]; then
-        sed -i "s/version = \"$CURRENT\"/version = \"$LATEST\"/" "$PKG_FILE"
-        sed -i "s|hash = \"sha256-.*\"|hash = \"$SRI\"|"           "$PKG_FILE"
-        log_ok "$pkg" "updated to $LATEST"
-        (( UPDATED++ )) || true
-      fi
-    fi
-  fi
-fi
 
 # ── Cursor (non-GitHub: follow redirect to immutable URL) ─────────────────────
 if in_filter "cursor"; then
@@ -368,96 +328,12 @@ if in_filter "twg"; then
   fi
 fi
 
-# ── Antigravity CLI (non-GitHub: Google GCS `latest` + manifest.json) ─────────
-if in_filter "antigravity-cli"; then
-  pkg="antigravity-cli"
-  PKG_FILE="$PKGS_DIR/$pkg/default.nix"
-  BASE_URL="https://storage.googleapis.com/antigravity-public/antigravity-cli"
-
-  CURRENT=$(grep 'version = ' "$PKG_FILE" | head -1 | sed 's/.*"\(.*\)".*/\1/')
-
-  # `latest` is a plain-text version; the per-version manifest pins the asset
-  # URL (which embeds a build id) and its sha512.
-  LATEST=$(curl -sfL "$BASE_URL/latest") || LATEST=""
-
-  if [[ -z "$LATEST" ]]; then
-    log_err "$pkg" "failed to read $BASE_URL/latest"
-    (( FAILED++ )) || true
-  elif [[ "$CURRENT" == "$LATEST" ]]; then
-    log_ok "$pkg" "up-to-date ($CURRENT)"
-    (( SKIPPED++ )) || true
-  else
-    log_warn "$pkg" "$CURRENT → $LATEST"
-    if ! $CHECK_ONLY; then
-      MANIFEST=$(curl -sfL "$BASE_URL/$LATEST/manifest.json") || MANIFEST=""
-      URL=$(jq -r '.platforms["linux-x64"].url // empty' <<<"$MANIFEST" 2>/dev/null) || URL=""
-      SHA=$(jq -r '.platforms["linux-x64"].sha512 // empty' <<<"$MANIFEST" 2>/dev/null) || SHA=""
-
-      if [[ -z "$URL" || -z "$SHA" ]]; then
-        log_err "$pkg" "failed to read linux-x64 entry from the $LATEST manifest"
-        (( FAILED++ )) || true
-      else
-        SRI=$(nix hash convert --hash-algo sha512 --from base16 --to sri "$SHA") || {
-          log_err "$pkg" "failed to convert sha512 to SRI"
-          (( FAILED++ )) || true; SRI=""
-        }
-        if [[ -n "$SRI" ]]; then
-          sed -i "s/version = \"$CURRENT\"/version = \"$LATEST\"/" "$PKG_FILE"
-          sed -i "s|url = \"https://storage.googleapis.com/antigravity-public/antigravity-cli/[^\"]*\"|url = \"$URL\"|" "$PKG_FILE"
-          sed -i "s|hash = \"sha512-.*\"|hash = \"$SRI\"|" "$PKG_FILE"
-          log_ok "$pkg" "updated to $LATEST"
-          (( UPDATED++ )) || true
-        fi
-      fi
-    fi
-  fi
-fi
-
-# ── Orca (non-table: the repo also publishes mobile-* releases) ───────────────
-if in_filter "orca-ide"; then
-  pkg="orca-ide"
-  repo="stablyai/orca"
-  PKG_FILE="$PKGS_DIR/$pkg/default.nix"
-
-  CURRENT=$(grep 'version = ' "$PKG_FILE" | head -1 | sed 's/.*"\(.*\)".*/\1/')
-
-  # stablyai/orca tags desktop builds v<semver> and also ships unrelated tags
-  # (e.g. mobile-android-v0.0.52), so releases/latest can point at the wrong
-  # stream. Pick the newest tag that is exactly v<major>.<minor>.<patch>.
-  LATEST=$(curl -sfL "${GH_AUTH[@]}" "https://api.github.com/repos/${repo}/releases?per_page=30" \
-    | jq -r '[.[].tag_name | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))][0] // empty' 2>/dev/null \
-    | sed 's/^v//') || LATEST=""
-
-  if [[ -z "$LATEST" ]]; then
-    log_err "$pkg" "failed to find a v<semver> release in $repo"
-    (( FAILED++ )) || true
-  elif [[ "$CURRENT" == "$LATEST" ]]; then
-    log_ok "$pkg" "up-to-date ($CURRENT)"
-    (( SKIPPED++ )) || true
-  else
-    log_warn "$pkg" "$CURRENT → $LATEST"
-    if ! $CHECK_ONLY; then
-      URL="https://github.com/${repo}/releases/download/v${LATEST}/orca-ide_${LATEST}_amd64.deb"
-      log_info "$pkg" "fetching hash..."
-      SRI=$(nix_sri "$URL") || {
-        log_err "$pkg" "failed to hash $URL"
-        (( FAILED++ )) || true; SRI=""
-      }
-      if [[ -n "$SRI" ]]; then
-        sed -i "s/version = \"$CURRENT\"/version = \"$LATEST\"/" "$PKG_FILE"
-        sed -i "s|hash = \"sha256-.*\"|hash = \"$SRI\"|"           "$PKG_FILE"
-        log_ok "$pkg" "updated to $LATEST"
-        (( UPDATED++ )) || true
-      fi
-    fi
-  fi
-fi
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo -e "  ${GREEN}${UPDATED} updated${RESET}  ${CYAN}${SKIPPED} up-to-date${RESET}  ${RED}${FAILED} failed${RESET}"
 
-ALL_PKGS=("${PKG_DIRS[@]}" "opencode" "icm" "cursor" "twg" "orca-ide" "antigravity-cli")
+ALL_PKGS=("${PKG_DIRS[@]}" "opencode" "cursor" "twg")
 if [[ $UPDATED -gt 0 ]]; then
   echo -e "\nVerify: ${CYAN}nix build $(printf '.#%s ' "${ALL_PKGS[@]}")${RESET}"
 fi

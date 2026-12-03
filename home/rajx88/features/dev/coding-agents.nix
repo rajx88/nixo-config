@@ -13,10 +13,10 @@
     hindsight.enable = false;
 
     # Shared coding-agent state that no single harness owns, so it lives outside
-    # the per-harness modules (opencode.nix, omp.nix, orca.nix, ...):
+    # the per-harness modules (opencode.nix, omp.nix, ...):
     #
     #   ~/.hindsight           Hindsight memory runtime + config (opencode AND omp read it)
-    #   ~/.agents              cross-agent skills dir — Orca's UI installs skills here
+    #   ~/.agents              cross-agent skills dir — installed skills live here
     #   ~/.local/state/skills  that skills CLI's own registry (.skill-lock.json)
     #
     # ~/.hindsight is persisted unconditionally so the memory state survives

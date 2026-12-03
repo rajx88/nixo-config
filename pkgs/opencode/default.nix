@@ -46,8 +46,8 @@ stdenv.mkDerivation rec {
 
   # The real binary must be installed as `opencode` (not hidden behind a
   # rename + wrapper) so its process basename is recognized by external
-  # tooling that matches on the executable name, e.g. herdr's agent
-  # detection. A wrapper that execs a differently named binary would make
+  # tooling that matches on the executable name. A wrapper that execs a
+  # differently named binary would make
   # argv[0] the hidden name and defeat that detection.
   installPhase = ''
     runHook preInstall
@@ -59,7 +59,7 @@ stdenv.mkDerivation rec {
     # opencode looks for `rg` on PATH and downloads its own copy if missing.
     # Exposing ripgrep from the package's own bin dir keeps it self-contained
     # without a wrapper (a wrapper would rename the process and break agent
-    # detection, e.g. herdr matching the `opencode` executable name).
+    # detection that matches the `opencode` executable name).
     ln -s ${lib.getExe ripgrep} $out/bin/rg
     runHook postInstall
   '';

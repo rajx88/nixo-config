@@ -35,14 +35,12 @@
     ./features/dev/kubectl.nix
     ./features/dev/gh.nix
     ./features/dev/glab.nix
-    ./features/dev/herdr.nix
     ./features/dev/radar.nix
     ./features/dev/postman.nix
     ./features/dev/zed.nix
     ./features/dev/coding-agents.nix
     ./features/dev/pi-coding-agent.nix
     ./features/dev/copilot-cli.nix
-    ./features/dev/antigravity-cli.nix
     ./features/dev/opencode.nix
     ./features/dev/opencommit.nix
     ./features/dev/omp.nix
@@ -55,9 +53,6 @@
     ./features/dev/twg.nix
     ./features/dev/newapi-harness.nix
     ./features/dev/t3code.nix
-    # Orca disabled for now (not in use). Module kept intact in
-    # features/dev/orca.nix — uncomment to re-enable.
-    # ./features/dev/orca.nix
   ];
 
   # Home (docked to the 4K pair): lock lazily. Anywhere else: 5 min default.

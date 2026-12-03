@@ -85,25 +85,18 @@ in
     ./features/dev/python.nix
 
     ./features/dev/codegraph.nix
-    # ./features/dev/codex.nix
 
     ./features/dev/coding-agents.nix
     ./features/dev/pi-coding-agent.nix
     ./features/dev/copilot-cli.nix
-    ./features/dev/antigravity-cli.nix
     ./features/dev/cursor.nix
     ./features/dev/opencode.nix
     ./features/dev/opencommit.nix
     ./features/dev/omp.nix
 
-    ./features/dev/herdr.nix
-
     ./features/dev/bruno.nix
 
     ./features/dev/t3code.nix
-    # Orca disabled for now (not in use). Module kept intact in
-    # features/dev/orca.nix — uncomment to re-enable.
-    # ./features/dev/orca.nix
   ];
 
   # Home desktop: lock slowly. Away (laptop) keeps the 5 min default.
