@@ -10,11 +10,11 @@
 }:
 stdenv.mkDerivation rec {
   pname = "copilot-cli";
-  version = "1.0.118";
+  version = "1.0.119";
 
   src = fetchurl {
     url = "https://github.com/github/copilot-cli/releases/download/v${version}/copilot-linux-x64.tar.gz";
-    hash = "sha256-cdaCGnJvLtkRpfrs9fiybpooim0xqNbf6uQEF3w6M9c=";
+    hash = "sha256-GW6SZeDMNzCMmbkoYkSDO9yC21cihFlbL/CJafp0X84=";
   };
 
   nativeBuildInputs = [
