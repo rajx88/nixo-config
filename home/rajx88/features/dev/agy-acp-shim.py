@@ -20,6 +20,11 @@ import threading
 
 REAL = os.environ["AGY_REAL"]
 
+# T3 probes the custom executable with --version (and may run other
+# non-ACP subcommands). Only the ACP server needs the auth bridge.
+if sys.argv[1:2] != ["acp"]:
+    os.execv(REAL, [REAL, *sys.argv[1:]])
+
 child = subprocess.Popen(
     [REAL, *sys.argv[1:]],
     stdin=subprocess.PIPE,

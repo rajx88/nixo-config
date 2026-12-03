@@ -8,7 +8,7 @@ let
   # agy rejects when an admin gateway is enabled (it permits only "gateway").
   # This shim acknowledges `authenticate` and proxies everything else to the
   # real ACP server, so T3 keeps its native Antigravity feature set.
-  agyAcpShim = pkgs.writeShellScriptBin "agy-acp-shim" ''
+  agyAcpShim = pkgs.writeShellScript "agy" ''
     AGY_REAL=${pkgs.antigravity-cli}/bin/agy \
       exec ${pkgs.python3}/bin/python3 ${./agy-acp-shim.py} "$@"
   '';
@@ -56,10 +56,12 @@ in
 {
   # The raw package: no PATH wrapper. The gateway comes from the admin file
   # plus the environment written below.
-  home.packages = [
-    pkgs.antigravity-cli
-    agyAcpShim
-  ];
+  home.packages = [ pkgs.antigravity-cli ];
+
+  # T3 validates a custom Antigravity executable by its basename
+  # (`agy`/`antigravity`), so expose the shim under a dedicated directory
+  # instead of the profile, where it would shadow the real CLI.
+  home.file.".local/share/antigravity/bin/agy".source = agyAcpShim;
 
   home.activation.antigravityGatewayEnv = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     $DRY_RUN_CMD ${gatewayEnv}
