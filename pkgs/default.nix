@@ -4,6 +4,7 @@
   # example = pkgs.callPackage ./example { };
   handy = pkgs.callPackage ./handy { };
   opencode = pkgs.callPackage ./opencode { };
+  opencommit = pkgs.callPackage ./opencommit { };
   pi-coding-agent = pkgs.callPackage ./pi-coding-agent { };
   copilot-cli = pkgs.callPackage ./copilot-cli { };
   codegraph = pkgs.callPackage ./codegraph { };

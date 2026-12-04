@@ -18,6 +18,9 @@ REPO_ROOT="$(realpath "$PKGS_DIR/..")"
 
 # opencode is handled in the dedicated section below: v2 publishes no GitHub
 # release assets, so it tracks opencode.ai's CDN manifest instead.
+#
+# opencommit is tracked via its npm tarball: the GitHub tag omits
+# out/tiktoken_bg.wasm, while the published npm package includes it.
 PKG_DIRS=(
   "pi-coding-agent"
   "copilot-cli"
@@ -30,6 +33,7 @@ PKG_DIRS=(
   "t3code-cli"
   "pokebonk"
   "moonfin"
+  "opencommit"
 )
 PKG_REPOS=(
   "earendil-works/pi"
@@ -43,6 +47,7 @@ PKG_REPOS=(
   "pingdotgg/t3code"
   "CharcherGit/pokebonk-app"
   "Moonfin-Client/Moonfin-Core"
+  "di-sukharev/opencommit"
 )
 PKG_URLS=(
   "https://github.com/earendil-works/pi/releases/download/v{VERSION}/pi-linux-x64.tar.gz"
@@ -56,6 +61,7 @@ PKG_URLS=(
   "https://github.com/pingdotgg/t3code/releases/download/v{VERSION}/t3-{VERSION}-linux-x64.tar.gz"
   "https://github.com/CharcherGit/pokebonk-app/releases/download/v{VERSION}/PokeBonk-{VERSION}-linux-x86_64.AppImage"
   "https://github.com/Moonfin-Client/Moonfin-Core/releases/download/{VERSION}/Moonfin_Linux_v{VERSION}.AppImage"
+  "https://registry.npmjs.org/opencommit/-/opencommit-{VERSION}.tgz"
 )
 
 # ── Argument parsing ──────────────────────────────────────────────────────────
