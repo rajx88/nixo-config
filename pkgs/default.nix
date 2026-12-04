@@ -16,6 +16,5 @@
   t3code = pkgs.callPackage ./t3code { };
   t3code-cli = pkgs.callPackage ./t3code-cli { };
   bruno-appimage = pkgs.callPackage ./bruno-appimage { };
-  pokebonk = pkgs.callPackage ./pokebonk { };
   moonfin = pkgs.callPackage ./moonfin { };
 }
