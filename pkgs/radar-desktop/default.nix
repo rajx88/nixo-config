@@ -13,7 +13,7 @@
   copyDesktopItems,
 }:
 let
-  version = "1.23.0";
+  version = "1.23.1";
   desktopItem = makeDesktopItem {
     name = "radar-desktop";
     exec = "radar-desktop";
@@ -32,7 +32,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/skyhook-io/radar/releases/download/v${version}/radar-desktop_v${version}_linux_amd64.tar.gz";
-    hash = "sha256-PQCaXpd2YcIWakysxaYQL3iEQuxjMvJTcmtJzf74SVs=";
+    hash = "sha256-WCtrlXhMqxbEloiDXaIc4Uonon0gIBTGuJHvy48Q8Mg=";
   };
 
   sourceRoot = ".";

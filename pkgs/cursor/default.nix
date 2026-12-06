@@ -49,11 +49,11 @@
 
 let
   pname = "cursor";
-  version = "3.32.25";
+  version = "3.33.23";
 
   src = fetchurl {
-    url = "https://downloads.cursor.com/production/d3b7354f6e7809088c6623719f50cfbdf33a048f/linux/x64/deb/amd64/deb/cursor_3.32.25_amd64.deb";
-    hash = "sha256-F6E2Al65RVR14vRddHbSSUog3AmINn+01zFga8K0oVA=";
+    url = "https://downloads.cursor.com/production/2e11a4762cfadb754c867325465bb36973a214ed/linux/x64/deb/amd64/deb/cursor_3.33.23_amd64.deb";
+    hash = "sha256-p0kAasM0n7oPNWNBLnRtY8/EXtUDt+fuV6O3TizfvYA=";
   };
 
   deps = [
@@ -153,12 +153,18 @@ stdenv.mkDerivation {
     # Remove musl-linked binaries (incompatible with glibc)
     find $out -name "*linux-x64-musl*" -delete 2>/dev/null || true
 
-    # Fix desktop file paths and add --no-sandbox (no setuid chrome-sandbox in Nix)
-    substituteInPlace $out/share/applications/cursor.desktop \
-        --replace-fail "/usr/share/cursor/cursor %F" "$out/share/cursor/cursor --no-sandbox %F"
+    # Fix desktop file paths and add --no-sandbox (no setuid chrome-sandbox in Nix).
+    # Upstream renamed the launcher (cursor -> grokbuild in 3.33.23); rewrite any
+    # Exec=/usr/share/cursor/<bin> prefix instead of one hardcoded name.
+    sed -E -i "s|^Exec=/usr/share/cursor/([^ ]*) |Exec=$out/share/cursor/\1 --no-sandbox |" \
+      $out/share/applications/cursor.desktop \
+      $out/share/applications/cursor-url-handler.desktop
 
-    substituteInPlace $out/share/applications/cursor-url-handler.desktop \
-        --replace-fail "/usr/share/cursor/cursor" "$out/share/cursor/cursor --no-sandbox"
+    # Fail loudly if upstream changes the Exec shape this sed expects.
+    if grep -n '^Exec=/usr/share/cursor/' $out/share/applications/*.desktop; then
+      echo "cursor: desktop Exec line was not rewritten" >&2
+      exit 1
+    fi
 
     runHook postInstall
   '';
