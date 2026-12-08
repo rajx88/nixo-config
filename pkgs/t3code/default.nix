@@ -51,14 +51,14 @@
 }:
 let
   pname = "t3code";
-  version = "0.1.14";
+  version = "0.1.15";
 in
 stdenv.mkDerivation {
   inherit pname version;
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/T3-Code-${version}-amd64.deb";
-    hash = "sha256-Nrt++Ov8Rsb7Zg3XMqk5IzArHBvHN414wUG8Cju6OwM=";
+    hash = "sha256-1sWxK5jcefalft9J9BTH0VFnEC2ih7wlagvwg+AWvYU=";
   };
 
   sourceRoot = ".";
