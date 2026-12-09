@@ -41,6 +41,14 @@ in
   # homemanager module
   home-manager.users.rajx88 = import ../../../../home/rajx88/${config.networking.hostName}.nix;
 
+  # Linger starts user@<uid> at boot, independent of logins, so HM's own
+  # `Before=systemd-user-sessions.service` does not gate it. With impermanence
+  # ~/.config/systemd/user is rebuilt by HM activation on every boot; if the
+  # user manager loads units first, default.target misses every HM-enabled
+  # unit (t3code, playerctld, radar, ...) and they stay dead until a manual
+  # start. Order on the template since the uid is not pinned.
+  systemd.services."user@".after = [ "home-manager-rajx88.service" ];
+
   security.pam.services = {
     swaylock = {
       enableGnomeKeyring = true;
