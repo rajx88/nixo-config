@@ -10,11 +10,11 @@
 }:
 stdenv.mkDerivation rec {
   pname = "pi-coding-agent";
-  version = "1.8.0";
+  version = "1.9.0";
 
   src = fetchurl {
     url = "https://github.com/earendil-works/pi/releases/download/v${version}/pi-linux-x64.tar.gz";
-    hash = "sha256-rLlD4z5x/m9Nt4b4aXJNP0P6INzKxda2t+DXRhgxovA=";
+    hash = "sha256-/QImvwwdEd4z15FdYfq8BvBsBUnppfLU2TZjagKT6EI=";
   };
 
   nativeBuildInputs = [
