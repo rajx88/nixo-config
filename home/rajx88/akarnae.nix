@@ -106,7 +106,7 @@ in
 
   monitorProfiles = {
     enable = true;
-    default = "desktop-120";
+    default = "desktop";
 
     profiles = {
       desktop-120.monitors = dualDisplay 1.2;
