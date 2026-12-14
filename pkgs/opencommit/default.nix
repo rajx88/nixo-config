@@ -7,7 +7,7 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "opencommit";
-  version = "4.0.0";
+  version = "4.0.1";
 
   # Vendor this instead of using nixpkgs: nixpkgs is still on 3.3.12, and
   # r-ryantm's 4.0.0 bump fails because the new unit tests shell out to `git`,
@@ -20,7 +20,7 @@ stdenv.mkDerivation (finalAttrs: {
   # regenerate on every release.
   src = fetchurl {
     url = "https://registry.npmjs.org/opencommit/-/opencommit-${finalAttrs.version}.tgz";
-    hash = "sha256-iBncPrRRYZHONPEc2HdM9ziOX063SkNlVwI8CDY9w4c=";
+    hash = "sha256-e8YGlRRQ9j0eo5pA3iu0oIDcNdCQKCFX22rtrRoqMKc=";
   };
 
   nativeBuildInputs = [
