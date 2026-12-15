@@ -97,6 +97,7 @@ in
     ./features/dev/bruno.nix
 
     ./features/dev/t3code.nix
+    ./features/dev/herdr.nix
   ];
 
   # Home desktop: lock slowly. Away (laptop) keeps the 5 min default.

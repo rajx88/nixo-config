@@ -52,6 +52,7 @@
     ./features/dev/twg.nix
     ./features/dev/newapi-harness.nix
     ./features/dev/t3code.nix
+    ./features/dev/herdr.nix
   ];
 
   # Home (docked to the 4K pair): lock lazily. Anywhere else: 5 min default.
