@@ -8,8 +8,6 @@
   pi-coding-agent = pkgs.callPackage ./pi-coding-agent { };
   copilot-cli = pkgs.callPackage ./copilot-cli { };
   codegraph = pkgs.callPackage ./codegraph { };
-  omp = pkgs.callPackage ./omp { };
-  cursor = pkgs.callPackage ./cursor { };
   radar = pkgs.callPackage ./radar { };
   radar-desktop = pkgs.callPackage ./radar-desktop { };
   twg = pkgs.callPackage ./twg { };

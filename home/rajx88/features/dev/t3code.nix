@@ -16,7 +16,7 @@ in
   # T3 Code: conversational multi-agent GUI + `t3` CLI/server. Both are
   # repo-local prebuilt packages (pkgs/t3code from the .deb, pkgs/t3code-cli
   # from the release tarball) so we track upstream without waiting on nixpkgs.
-  # Provider CLIs (opencode, claude, cursor) come from the Home PATH.
+  # Provider CLIs (opencode, pi, claude) come from the Home PATH.
   #
   # They share one T3 home. The server runs as the user service below, so agent
   # work survives closing the UI, logout and reboot. The desktop app must have

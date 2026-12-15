@@ -108,31 +108,8 @@ let
   ];
 in
 {
-  # omp: anthropic-messages so Claude accepts adaptive thinking.
-  home.file.".omp/agent/models.yml".text = lib.generators.toYAML { } {
-    providers.newapi = {
-      baseUrl = "https://newapi.rx88.ws";
-      api = "anthropic-messages";
-      apiKey = "!cat ${config.home.homeDirectory}/.local/share/newapi/harness-key";
-      models = map (m: {
-        inherit (m)
-          id
-          name
-          contextWindow
-          maxTokens
-          cost
-          ;
-        reasoning = true;
-        input = [
-          "text"
-          "image"
-        ];
-      }) harnessModels;
-    };
-  };
-
-  # pi: same anthropic-messages endpoint as omp. The SDK appends /v1/messages,
-  # so baseUrl has no /v1.
+  # pi: anthropic-messages so Claude accepts adaptive thinking. The SDK appends
+  # /v1/messages, so baseUrl has no /v1.
   home.file.".pi/agent/models.json".text = builtins.toJSON {
     providers.newapi = {
       baseUrl = "https://newapi.rx88.ws";

@@ -5,16 +5,14 @@
   ...
 }:
 let
-  # pi (and omp, which is a pi fork) get CodeGraph through the
-  # `@vndv/pi-codegraph` extension rather than MCP: it registers the full
-  # codegraph_* toolset and injects its own usage guidance, where the MCP
-  # server only exposes `codegraph_explore`. Both harnesses install extensions
-  # imperatively into their own agent dirs, so converge them here instead of
+  # pi gets CodeGraph through the `@vndv/pi-codegraph` extension rather than
+  # MCP: it registers the full codegraph_* toolset and injects its own usage
+  # guidance, where the MCP server only exposes `codegraph_explore`. pi installs
+  # extensions imperatively into its agent dir, so converge it here instead of
   # leaving a manual step that a fresh system would silently miss.
   codegraphExtension = "npm:@vndv/pi-codegraph@0.1.11";
 
   hasPi = lib.any (p: (p.pname or "") == "pi-coding-agent") config.home.packages;
-  hasOmp = lib.any (p: (p.pname or "") == "omp") config.home.packages;
 
   # Rebuild indexed projects whose graph was built by an older CodeGraph
   # extraction engine. Incremental auto-sync never re-extracts unchanged
@@ -59,14 +57,6 @@ in
         PATH="${lib.makeBinPath [ pkgs.nodejs_24 ]}:$PATH" \
           "$piBin" install ${codegraphExtension} \
           || echo "codegraph: WARN pi extension install failed (is npm on PATH?)" >&2
-      fi
-    ''}
-    ${lib.optionalString hasOmp ''
-      ompBin=${pkgs.omp}/bin/omp
-      if ! "$ompBin" plugin list --json 2>/dev/null | grep -qF '"@vndv/pi-codegraph"'; then
-        echo "codegraph: installing omp extension ${codegraphExtension}"
-        "$ompBin" install ${codegraphExtension} \
-          || echo "codegraph: WARN omp extension install failed (network?)" >&2
       fi
     ''}
   '';

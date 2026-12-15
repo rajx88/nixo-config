@@ -5,7 +5,7 @@
 #
 # Usage:
 #   ./pkgs/update.sh              # update all packages
-#   ./pkgs/update.sh omp opencode # update specific packages
+#   ./pkgs/update.sh codegraph opencode # update specific packages
 #   ./pkgs/update.sh --check      # print outdated without updating
 
 set -euo pipefail
@@ -25,7 +25,6 @@ PKG_DIRS=(
   "pi-coding-agent"
   "copilot-cli"
   "handy"
-  "omp"
   "codegraph"
   "radar-desktop"
   "radar"
@@ -38,7 +37,6 @@ PKG_REPOS=(
   "earendil-works/pi"
   "github/copilot-cli"
   "cjpais/Handy"
-  "can1357/oh-my-pi"
   "colbymchenry/codegraph"
   "skyhook-io/radar"
   "skyhook-io/radar"
@@ -51,7 +49,6 @@ PKG_URLS=(
   "https://github.com/earendil-works/pi/releases/download/v{VERSION}/pi-linux-x64.tar.gz"
   "https://github.com/github/copilot-cli/releases/download/v{VERSION}/copilot-linux-x64.tar.gz"
   "https://github.com/cjpais/Handy/releases/download/v{VERSION}/Handy_{VERSION}_amd64.deb"
-  "https://github.com/can1357/oh-my-pi/releases/download/v{VERSION}/omp-linux-x64"
   "https://github.com/colbymchenry/codegraph/releases/download/v{VERSION}/codegraph-linux-x64.tar.gz"
   "https://github.com/skyhook-io/radar/releases/download/v{VERSION}/radar-desktop_v{VERSION}_linux_amd64.tar.gz"
   "https://github.com/skyhook-io/radar/releases/download/v{VERSION}/radar_v{VERSION}_linux_amd64.tar.gz"
@@ -135,18 +132,6 @@ in_filter() {
   [[ ${#FILTER[@]} -eq 0 ]] && return 0
   local f; for f in "${FILTER[@]}"; do [[ "$f" == "$1" ]] && return 0; done
   return 1
-}
-
-# Extract the first regex match (pattern $1) from text (arg $2), stripping
-# the "cursor/" prefix. Uses here-strings + builtins only — see the note
-# above the cursor section for why piping into head -1/grep -m1 is unsafe
-# under `set -o pipefail`.
-cursor_extract_version() {
-  local pattern="$1" text="$2" all first
-  all=$(grep -oP "$pattern" <<< "$text") || return 1
-  [[ -n "$all" ]] || return 1
-  first=$(head -1 <<< "$all")
-  printf '%s\n' "${first#cursor/}"
 }
 
 # ── Main loop ─────────────────────────────────────────────────────────────────
@@ -248,51 +233,6 @@ if in_filter "opencode"; then
   fi
 fi
 
-
-# ── Cursor (non-GitHub: follow redirect to immutable URL) ─────────────────────
-if in_filter "cursor"; then
-  pkg="cursor"
-  PKG_FILE="$PKGS_DIR/$pkg/default.nix"
-
-  CURRENT=$(grep 'version = ' "$PKG_FILE" | head -1 | sed 's/.*"\(.*\)".*/\1/')
-
-  # Follow the api2 redirect to get the immutable downloads.cursor.com URL.
-  # The redirect URL contains the full semver (e.g. 3.13.21) and a commit hash,
-  # making it content-addressed and reproducible.
-  IMMUTABLE_URL=$(curl -sLI "https://api2.cursor.sh/updates/download/golden/linux-x64-deb/cursor/${CURRENT}" 2>/dev/null \
-    | sed -n 's/^[Ll]ocation: *//p' | tr -d '\r') || IMMUTABLE_URL=""
-
-  if [[ -z "$IMMUTABLE_URL" ]]; then
-    log_err "$pkg" "failed to follow cursor redirect"
-    (( FAILED++ )) || true
-  else
-    LATEST=$(printf '%s' "$IMMUTABLE_URL" | grep -oP 'cursor_\K[0-9]+\.[0-9]+\.[0-9]+') || LATEST=""
-    if [[ -z "$LATEST" ]]; then
-      log_err "$pkg" "failed to extract full version from $IMMUTABLE_URL"
-      (( FAILED++ )) || true
-    elif [[ "$CURRENT" == "$LATEST" ]]; then
-      log_ok "$pkg" "up-to-date ($CURRENT)"
-      (( SKIPPED++ )) || true
-    else
-      log_warn "$pkg" "$CURRENT → $LATEST"
-      if ! $CHECK_ONLY; then
-        log_info "$pkg" "fetching hash from immutable URL..."
-        SRI=$(nix_sri "$IMMUTABLE_URL") || {
-          log_err "$pkg" "failed to hash $IMMUTABLE_URL"
-          (( FAILED++ )) || true; SRI=""
-        }
-        if [[ -n "$SRI" ]]; then
-          sed -i "s/version = \"$CURRENT\"/version = \"$LATEST\"/" "$PKG_FILE"
-          sed -i "s|url = \"https://downloads.cursor.com/production/[^ ]*\"|url = \"$IMMUTABLE_URL\"|" "$PKG_FILE"
-          sed -i "s|hash = \"sha256-.*\"|hash = \"$SRI\"|" "$PKG_FILE"
-          log_ok "$pkg" "updated to $LATEST"
-          (( UPDATED++ )) || true
-        fi
-      fi
-    fi
-  fi
-fi
-
 # ── TWG (non-GitHub: Atlassian release manifest) ──────────────────────────────
 if in_filter "twg"; then
   pkg="twg"
@@ -336,7 +276,7 @@ fi
 echo ""
 echo -e "  ${GREEN}${UPDATED} updated${RESET}  ${CYAN}${SKIPPED} up-to-date${RESET}  ${RED}${FAILED} failed${RESET}"
 
-ALL_PKGS=("${PKG_DIRS[@]}" "opencode" "cursor" "twg")
+ALL_PKGS=("${PKG_DIRS[@]}" "opencode" "twg")
 if [[ $UPDATED -gt 0 ]]; then
   echo -e "\nVerify: ${CYAN}nix build $(printf '.#%s ' "${ALL_PKGS[@]}")${RESET}"
 fi
