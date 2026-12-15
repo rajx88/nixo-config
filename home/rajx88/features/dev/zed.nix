@@ -43,6 +43,19 @@ in
           ];
         };
       };
+      # CodeGraph MCP server for Zed's agent panel. Same `serve --mcp` entry
+      # every other harness gets; Zed's settings.json is merged (not replaced)
+      # by home-manager, so stale entries are cleaned from the persisted file.
+      context_servers = {
+        codegraph = {
+          command = "${pkgs.codegraph}/bin/codegraph";
+          args = [
+            "serve"
+            "--mcp"
+          ];
+          env = { };
+        };
+      };
       lsp = {
         nil = {
           initialization_options = {

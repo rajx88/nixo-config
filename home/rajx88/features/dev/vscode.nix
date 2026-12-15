@@ -1,9 +1,27 @@
 {
   pkgs,
+  lib,
   config,
   ...
 }:
+let
+  hasCodegraph = lib.any (p: (p.pname or "") == "codegraph") config.home.packages;
+in
 {
+  # VS Code (GitHub Copilot Chat) reads user MCP servers from mcp.json.
+  home.file.".config/Code/User/mcp.json".text = builtins.toJSON {
+    servers = lib.optionalAttrs hasCodegraph {
+      codegraph = {
+        type = "stdio";
+        command = "${pkgs.codegraph}/bin/codegraph";
+        args = [
+          "serve"
+          "--mcp"
+        ];
+      };
+    };
+  };
+
   home.persistence."/persist".directories = [
     # ".config/VSCodium"
     # ".vscode-oss/extensions"
