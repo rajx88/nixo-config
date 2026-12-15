@@ -42,7 +42,7 @@
     ./features/dev/copilot-cli.nix
     ./features/dev/opencode.nix
     ./features/dev/opencommit.nix
-    ./features/dev/omp.nix
+    # ./features/dev/omp.nix
     ./features/dev/rtk.nix
     ./features/dev/aws.nix
     ./features/dev/python.nix
