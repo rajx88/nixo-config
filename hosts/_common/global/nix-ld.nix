@@ -43,9 +43,11 @@
     ];
   };
 
-  # Provide /bin/bash for scripts with #!/bin/bash shebangs (e.g. JetBrains Toolbox launchers)
+  # Provide /bin/bash for scripts with #!/bin/bash shebangs (e.g. JetBrains Toolbox launchers).
+  # /bin is symlinked to usr/bin during activation, so the binary must live in
+  # /usr/bin; creating a real /bin directory breaks the binsh usr-merge step.
   system.activationScripts.binbash = ''
-    mkdir -p /bin
-    ln -sfn ${pkgs.bash}/bin/bash /bin/bash
+    mkdir -p /usr/bin
+    ln -sfn ${pkgs.bash}/bin/bash /usr/bin/bash
   '';
 }
