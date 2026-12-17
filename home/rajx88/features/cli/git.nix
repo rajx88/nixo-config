@@ -14,6 +14,7 @@ let
     };
   };
   prvtDirs = [
+    "~/code/prv/"
     "~/code/prvt/"
     "~/code/nix/"
     "~/code/notes/"
