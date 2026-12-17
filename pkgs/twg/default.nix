@@ -5,7 +5,7 @@
   autoPatchelfHook,
 }:
 let
-  version = "1.6.0";
+  version = "1.6.1";
 in
 stdenv.mkDerivation {
   pname = "twg";
@@ -13,7 +13,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://teamwork-graph.atlassian.com/cli/twg-linux-x64-v${version}";
-    hash = "sha256-vNhbEQcxAfc8qS+ot9qIL1KJKOI122ayAT80pZS+WR8=";
+    hash = "sha256-5snmdydioRGFrStuAlWbbbpwPPP9YRH/nsM+9RzY9dA=";
   };
 
   nativeBuildInputs = [ autoPatchelfHook ];

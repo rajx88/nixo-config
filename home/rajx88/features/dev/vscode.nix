@@ -49,7 +49,6 @@ in
       extensions =
         with pkgs.vscode-extensions;
         [
-          github.copilot
           jnoortheen.nix-ide
           mkhl.direnv
           ms-vscode.makefile-tools
