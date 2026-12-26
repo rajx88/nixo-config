@@ -60,6 +60,7 @@ in
     ./features/desktop/optional/signal.nix
     ./features/desktop/optional/telegram.nix
     ./features/desktop/optional/ferdium.nix
+    ./features/desktop/optional/whatsapp.nix
 
     ./features/games
     ./features/desktop/optional/plexdesktop.nix
