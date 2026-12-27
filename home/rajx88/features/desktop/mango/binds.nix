@@ -20,6 +20,7 @@ let
   pactl = "${pkgs.pulseaudio}/bin/pactl";
   playerctl = "${config.services.playerctld.package}/bin/playerctl";
   handy = "${pkgs.handy}/bin/handy";
+  lootingGlass = "${pkgs.looting-glass}/bin/lootingglass";
 
   notify = "${pkgs.libnotify}/bin/notify-send";
 in
@@ -33,6 +34,9 @@ in
       "SUPER+SHIFT,b,spawn_shell,$BROWSER"
       "SUPER+SHIFT,e,spawn,${files}"
       "SUPER+SHIFT,slash,spawn,1password"
+
+      # ── Looting Glass (Path of Exile 2 price check) ──
+      "SUPER+SHIFT,g,spawn,${lootingGlass} trigger price-check"
 
       # ── Core WM ──
       "SUPER+SHIFT,q,killclient"

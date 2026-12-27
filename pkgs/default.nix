@@ -15,4 +15,5 @@
   t3code-cli = pkgs.callPackage ./t3code-cli { };
   bruno-appimage = pkgs.callPackage ./bruno-appimage { };
   moonfin = pkgs.callPackage ./moonfin { };
+  looting-glass = pkgs.callPackage ./looting-glass { };
 }

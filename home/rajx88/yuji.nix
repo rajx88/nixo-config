@@ -21,6 +21,7 @@
     ./features/desktop/optional/jellyfin.nix
     ./features/desktop/optional/obsidian.nix
     ./features/games/steam.nix
+    ./features/games/looting-glass.nix
 
     ./features/desktop/optional/keymapp.nix
     ./features/desktop/optional/brave-origin.nix
