@@ -11,6 +11,9 @@
       text = ''
         zen
         zen-beta
+        # Ardia (Chromium/Helium shell): launcher `ardia` execs `ardia-launch`
+        ardia
+        ardia-launch
       '';
       mode = "0755";
     };

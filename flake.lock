@@ -1,5 +1,27 @@
 {
   "nodes": {
+    "ardia": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "dir": "packaging/nix",
+        "lastModified": 1798904989,
+        "narHash": "sha256-YxrgwELR2GI3/jm3atwe8cwGJNUSMf3+VCQPCtRa/To=",
+        "owner": "ardia-browser",
+        "repo": "ardia",
+        "rev": "e8dd2d4d965954285f94ddf54d0ca9652f813e61",
+        "type": "github"
+      },
+      "original": {
+        "dir": "packaging/nix",
+        "owner": "ardia-browser",
+        "repo": "ardia",
+        "type": "github"
+      }
+    },
     "claude-code": {
       "inputs": {
         "nixpkgs": "nixpkgs",
@@ -387,6 +409,7 @@
     },
     "root": {
       "inputs": {
+        "ardia": "ardia",
         "claude-code": "claude-code",
         "disko": "disko",
         "hardware": "hardware",

@@ -57,6 +57,15 @@
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Ardia browser — open-source Chromium (Helium) + GPUI shell, the
+    # open-source Arc successor. Upstream ships its own flake that packages
+    # the official Linux tarball (browser + CLI), no build from source.
+    # Bump with `just upp ardia`.
+    ardia = {
+      url = "github:ardia-browser/ardia?dir=packaging/nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
