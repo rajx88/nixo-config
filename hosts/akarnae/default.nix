@@ -26,6 +26,7 @@
     ../_common/optional/net-debug.nix
     ../_common/optional/libvirt.nix
     ../_common/optional/tailscale.nix
+    ../_common/optional/syncthing.nix
   ];
 
   host.filesystem = {

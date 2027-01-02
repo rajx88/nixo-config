@@ -14,6 +14,10 @@
   # browser (xdg.mimeApps + $BROWSER), so keep both hosts importing this file.
   # DRM streaming (Netflix/Disney+/Spotify) still needs brave-origin: Ardia's
   # Chromium has no Widevine CDM on Linux.
+  #
+  # Cross-machine sync (Settings › General › Sync) writes encrypted files to
+  # ~/Sync/ArdiaSync; Syncthing carries that folder between the hosts (see
+  # hosts/_common/optional/syncthing.nix).
   home.packages = [ inputs.ardia.packages.${pkgs.stdenv.hostPlatform.system}.default ];
 
   home.persistence."/persist".directories = [

@@ -86,6 +86,11 @@
       ".local/bin"
       "code"
       ".docker"
+      # Syncthing (hosts/_common/optional/syncthing.nix): device identity +
+      # database, and the shared folder Ardia's folder-sync writes into.
+      ".config/syncthing"
+      ".local/share/syncthing"
+      "Sync"
     ];
   };
 }
