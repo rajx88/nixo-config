@@ -10,9 +10,10 @@
   # packaging/nix flake) from the official Linux tarball; browser and CLI ship
   # together as one derivation (`ardia` + `ardia-cli`).
   #
-  # It leaves the default browser alone and registers as an HTML/HTTP(S)
-  # handler; pick it per-link via the desktop entry or set xdg.mimeApps if you
-  # want it as default.
+  # Enabled on akarnae and yuji; the shared global module makes it the default
+  # browser (xdg.mimeApps + $BROWSER), so keep both hosts importing this file.
+  # DRM streaming (Netflix/Disney+/Spotify) still needs brave-origin: Ardia's
+  # Chromium has no Widevine CDM on Linux.
   home.packages = [ inputs.ardia.packages.${pkgs.stdenv.hostPlatform.system}.default ];
 
   home.persistence."/persist".directories = [

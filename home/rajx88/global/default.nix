@@ -37,11 +37,11 @@
       enable = true;
       defaultApplications = {
         "text/plain" = [ "code.desktop" ];
-        "image/*" = [ "com.brave.Origin.desktop" ];
-        "text/html" = [ "com.brave.Origin.desktop" ];
-        "text/xml" = [ "com.brave.Origin.desktop" ];
-        "x-scheme-handler/http" = [ "com.brave.Origin.desktop" ];
-        "x-scheme-handler/https" = [ "com.brave.Origin.desktop" ];
+        "image/*" = [ "ardia.desktop" ];
+        "text/html" = [ "ardia.desktop" ];
+        "text/xml" = [ "ardia.desktop" ];
+        "x-scheme-handler/http" = [ "ardia.desktop" ];
+        "x-scheme-handler/https" = [ "ardia.desktop" ];
       };
     };
     userDirs = {
@@ -74,7 +74,7 @@
       FLAKE = "$HOME/code/nix/nixo-config";
       NH_FLAKE = "$HOME/code/nix/nixo-config";
       TERM = "ghostty";
-      BROWSER = "brave-origin";
+      BROWSER = "ardia";
       VAULT_PATH = "${config.home.homeDirectory}/code/notes";
     };
 
