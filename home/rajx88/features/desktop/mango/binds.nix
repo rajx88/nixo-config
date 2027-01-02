@@ -23,6 +23,14 @@ let
   lootingGlass = "${pkgs.looting-glass}/bin/lootingglass";
 
   notify = "${pkgs.libnotify}/bin/notify-send";
+
+  # Launch whatever xdg says handles https, like the hyprland binds do. Using
+  # $BROWSER here expanded mango's environment, which only picks up the
+  # home-manager session variables at login: after switching the default
+  # browser, the running compositor still opened the old one until re-login.
+  gtk-launch = "${pkgs.gtk3}/bin/gtk-launch";
+  xdg-mime = "${pkgs.xdg-utils}/bin/xdg-mime";
+  defaultApp = type: "${gtk-launch} $(${xdg-mime} query default ${type})";
 in
 {
   wayland.windowManager.mango.settings = {
@@ -31,7 +39,7 @@ in
       "SUPER+SHIFT,t,spawn,${terminal}"
 
       # ── App speed dial ──
-      "SUPER+SHIFT,b,spawn_shell,$BROWSER"
+      "SUPER+SHIFT,b,spawn_shell,${defaultApp "x-scheme-handler/https"}"
       "SUPER+SHIFT,e,spawn,${files}"
       "SUPER+SHIFT,slash,spawn,1password"
 
