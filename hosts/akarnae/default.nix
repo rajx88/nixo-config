@@ -27,6 +27,7 @@
     ../_common/optional/libvirt.nix
     ../_common/optional/tailscale.nix
     ../_common/optional/syncthing.nix
+    ../_common/optional/ardia-polkit.nix
   ];
 
   host.filesystem = {

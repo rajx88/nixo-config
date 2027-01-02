@@ -16,4 +16,5 @@
   bruno-appimage = pkgs.callPackage ./bruno-appimage { };
   moonfin = pkgs.callPackage ./moonfin { };
   looting-glass = pkgs.callPackage ./looting-glass { };
+  ardia-polkit = pkgs.callPackage ./ardia-polkit { };
 }

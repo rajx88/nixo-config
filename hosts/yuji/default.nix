@@ -31,6 +31,7 @@
     ../_common/optional/tailscale.nix
     ../_common/optional/tailscale-exit.nix
     ../_common/optional/syncthing.nix
+    ../_common/optional/ardia-polkit.nix
   ];
 
   nixpkgs.config.nvidia.acceptLicense = true;
