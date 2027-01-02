@@ -37,7 +37,7 @@
 }:
 let
   pname = "handy";
-  version = "0.10.3";
+  version = "0.10.4";
 
   # Loaded with dlopen() at runtime (tray, input injection, Vulkan backend), so
   # they never appear in NEEDED and autoPatchelf cannot add them to RUNPATH.
@@ -74,7 +74,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://github.com/cjpais/Handy/releases/download/v${version}/Handy_${version}_amd64.deb";
-    hash = "sha256-E+UN46TdQ7kXQmWdMy83l782UWlESCa8fA5/wZLDVQ4=";
+    hash = "sha256-VXdJNhGyxE0rLGEdJqWUxUPjUj7qDQsr3dVbMwwfp5o=";
   };
 
   nativeBuildInputs = [

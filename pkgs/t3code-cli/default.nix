@@ -7,19 +7,20 @@
 }:
 let
   pname = "t3code-cli";
-  version = "0.1.17";
+  version = "0.1.18";
 in
 stdenv.mkDerivation {
   inherit pname version;
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/t3-${version}-linux-x64.tar.gz";
-    hash = "sha256-v09ftCfMxE2YD2eIQlL+vI809ZAqwHc0wcrCsrM/My4=";
+    hash = "sha256-8OEXyh/ZMZphYdtDL5nbf1HvJtWeHv213TAB6rl/dbI=";
   };
 
   # The release root is the directory the `t3` Node-SEA binary resolves its
-  # sibling client/ and node_modules/ against, so keep it intact.
-  sourceRoot = "t3-${version}-linux-x64";
+  # sibling client/ and node_modules/ against, so keep it intact. Leave the
+  # archive's sole top-level dir as-is instead of hardcoding its name: upstream
+  # dropped the version from it in 0.1.18 (t3-linux-x64).
 
   nativeBuildInputs = [
     autoPatchelfHook
