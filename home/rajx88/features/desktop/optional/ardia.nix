@@ -1,5 +1,6 @@
 {
   inputs,
+  lib,
   pkgs,
   ...
 }:
@@ -17,11 +18,20 @@
   #
   # Cross-machine sync (Settings › General › Sync) writes encrypted files to
   # ~/Sync/ArdiaSync; Syncthing carries that folder between the hosts (see
-  # hosts/_common/optional/syncthing.nix).
+  # hosts/_common/optional/syncthing.nix). Only the work profile is meant to
+  # sync (per-profile toggle under Settings › Profiles); keep "All open tabs,
+  # not just pinned ones" off so the other machine's tabs stay in the tab
+  # menu until picked.
   home.packages = [ inputs.ardia.packages.${pkgs.stdenv.hostPlatform.system}.default ];
 
   home.persistence."/persist".directories = [
     ".local/share/ardia-gpui" # profiles, tabs, history, cookies, settings
     ".config/ardia" # config, themes, plugins, CLI skill
   ];
+
+  # ~/Sync/ArdiaSync is the sync folder Syncthing shares between hosts. Create
+  # it at activation so it exists before Ardia sync is turned on.
+  home.activation.ardiaSyncFolder = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run mkdir -p "$HOME/Sync/ArdiaSync"
+  '';
 }

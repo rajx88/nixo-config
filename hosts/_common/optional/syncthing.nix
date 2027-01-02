@@ -6,6 +6,10 @@
 # both hosts. Turn sync on in Ardia with Settings › General › Sync and point it
 # at that folder on each machine; the 24-word recovery phrase is the key.
 #
+# Only the work profile is meant to sync (Settings › Profiles › Sync this
+# profile). Keep "All open tabs, not just pinned ones" off so the other host's
+# tabs sit in the tab menu ("Your akarnae Tabs") until you pick one.
+#
 # Runs as the regular user, not the dedicated `syncthing` system user, so it
 # can read ~/Sync without ACL gymnastics. The device identity (cert.pem and
 # key.pem) and database live in the persisted home dirs (see
